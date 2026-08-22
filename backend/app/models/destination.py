@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Text, DateTime, Decimal, Boolean, ForeignKey
+from sqlalchemy import Column, String, Text, DateTime, Numeric, Boolean, ForeignKey
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import uuid
@@ -25,8 +25,8 @@ class City(Base):
     CountryId = Column(String(38), ForeignKey("countries.CountryId", ondelete="RESTRICT"), nullable=False)
     CityName = Column(String(100), nullable=False)
     Region = Column(String(100), nullable=True)
-    Latitude = Column(Decimal(10, 8), nullable=True)
-    Longitude = Column(Decimal(11, 8), nullable=True)
+    Latitude = Column(Numeric(10, 8), nullable=True)
+    Longitude = Column(Numeric(11, 8), nullable=True)
     Description = Column(Text, nullable=True)
     HeroImagePath = Column(String(255), nullable=True)
     IsPopular = Column(Boolean, default=False, nullable=False)
@@ -54,9 +54,9 @@ class Activity(Base):
     CategoryId = Column(String(38), ForeignKey("activity_categories.CategoryId", ondelete="RESTRICT"), nullable=False)
     Title = Column(String(150), nullable=False)
     Description = Column(Text, nullable=True)
-    EstimatedCost = Column(Decimal(10, 2), default=0.00, nullable=False)
+    EstimatedCost = Column(Numeric(10, 2), default=0.00, nullable=False)
     Currency = Column(String(3), default="USD", nullable=False)
-    DurationMinutes = Column(Decimal(10, 0), default=60, nullable=False)
+    DurationMinutes = Column(Numeric(10, 0), default=60, nullable=False)
     ImagePath = Column(String(255), nullable=True)
     Status = Column(String(20), nullable=False, default="Active")
     CreatedOn = Column(DateTime, default=datetime.utcnow, nullable=False)
