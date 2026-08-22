@@ -1,0 +1,1640 @@
+# ================================================================
+# GLOBETROTTER — COMPLETE DATABASE IMPLEMENTATION TASK
+# ================================================================
+
+You are acting as a SENIOR DATABASE ARCHITECT + BACKEND DATABASE ENGINEER.
+
+I am building a hackathon project called:
+
+                    GlobeTrotter
+
+GlobeTrotter is a personalized multi-city travel planning platform.
+
+I already have an existing COMPANY PROJECT in this workspace/codebase with a mature and well-structured database architecture.
+
+Your job is to:
+
+1. INSPECT the existing company project's database architecture.
+2. UNDERSTAND its good architectural patterns and conventions.
+3. USE those patterns as architectural inspiration.
+4. DESIGN a completely independent database for GlobeTrotter.
+5. AUDIT the proposed GlobeTrotter architecture for mistakes.
+6. FIX any genuine architectural problems before implementation.
+7. CREATE the actual MySQL database.
+8. CREATE all tables, relationships, constraints, indexes, views and seed/reference data.
+9. VERIFY that the database works correctly.
+10. DO NOT modify, destroy, reset, migrate, or interfere with the existing company database.
+
+The final result must be a clean, production-quality relational database suitable for the GlobeTrotter application.
+
+===============================================================
+# 1. DATABASE NAME
+===============================================================
+
+Use this exact database name:
+
+    globetrotter_db
+
+Do NOT use:
+
+    globetrotter
+    GlobeTrotter
+    globe_trotter
+    company_db
+    crm_db
+
+The target database must be:
+
+    globetrotter_db
+
+The existing company database must remain completely untouched.
+
+===============================================================
+# 2. FIRST: INSPECT THE EXISTING COMPANY DATABASE
+===============================================================
+
+Before creating GlobeTrotter tables, inspect the existing company project thoroughly.
+
+Find and inspect:
+
+- Existing database configuration
+- Database connection configuration
+- Existing MySQL/MariaDB database
+- SQL migrations
+- Baseline schema
+- ORM models/entities
+- Repository/data-access layer
+- Foreign-key conventions
+- Primary-key conventions
+- UUID generation
+- Audit fields
+- Status fields
+- Soft-delete strategy
+- Index naming
+- Unique constraints
+- Cascade/restrict behavior
+- Transaction patterns
+- Pagination patterns
+- Seed data
+- Database initialization scripts
+
+The company project is an ARCHITECTURAL REFERENCE.
+
+DO NOT COPY its business/domain tables into GlobeTrotter.
+
+Instead determine:
+
+- What patterns are reusable?
+- What conventions should GlobeTrotter follow?
+- What should NOT be copied?
+- What would be inappropriate for a travel-planning application?
+
+Create a short architecture comparison before implementation.
+
+===============================================================
+# 3. EXISTING COMPANY ARCHITECTURE PATTERNS
+===============================================================
+
+The GlobeTrotter architecture should preserve the useful patterns from the company project where appropriate.
+
+Known useful patterns include:
+
+- MySQL 8.0+ / MariaDB compatibility
+- InnoDB
+- utf8mb4
+- utf8mb4_unicode_ci
+- UUID-style IDs
+- varchar(38) ID storage where consistent with the company project
+- CreatedBy
+- CreatedOn
+- UpdatedBy
+- UpdatedOn
+- explicit foreign keys
+- meaningful constraint names
+- indexes on foreign keys and common query paths
+- unique constraints
+- status management
+- soft deletion where appropriate
+- normalized master/reference data
+- keyset-pagination-friendly indexes
+- explicit cascade/restrict behavior
+
+However:
+
+DO NOT blindly copy these patterns.
+
+Use them only where they make sense for GlobeTrotter.
+
+===============================================================
+# 4. GLOBETROTTER FUNCTIONAL REQUIREMENTS
+===============================================================
+
+The database must support the following application functionality.
+
+---------------------------------------------------------------
+AUTHENTICATION
+---------------------------------------------------------------
+
+Users must be able to:
+
+- Register
+- Login
+- Store username
+- Store email
+- Store password hash
+- Store first name
+- Store last name
+- Store phone number
+- Store profile photo
+- Store city
+- Store country
+- Store biography/additional information
+- Manage profile information
+- Have roles such as User and Admin
+
+Never store plain-text passwords.
+
+Store only password hashes.
+
+---------------------------------------------------------------
+HOME / DASHBOARD
+---------------------------------------------------------------
+
+The dashboard should support:
+
+- Recent trips
+- Upcoming trips
+- Ongoing trips
+- Previous trips
+- Popular cities
+- Recommended destinations
+- Recommended activities
+- Search
+- Filtering
+- Grouping
+- Sorting
+
+---------------------------------------------------------------
+TRIP CREATION
+---------------------------------------------------------------
+
+Users must be able to create a trip with:
+
+- Trip name/title
+- Description
+- Start date
+- End date
+- Overall budget
+- Optional cover image
+- Trip status
+
+A trip belongs to one owner.
+
+One user can own many trips.
+
+---------------------------------------------------------------
+MULTI-CITY TRIPS
+---------------------------------------------------------------
+
+A trip can contain multiple city stops.
+
+Example:
+
+Trip:
+    Europe Vacation
+
+Stops:
+
+    1. Paris
+    2. Florence
+    3. Rome
+
+Each stop should contain:
+
+- City
+- Start date
+- End date
+- Ordering/sequence
+- Notes
+- Optional stop-specific information
+
+Users must be able to reorder stops.
+
+The database must preserve that order.
+
+---------------------------------------------------------------
+ITINERARY
+---------------------------------------------------------------
+
+Each trip stop can contain multiple itinerary days.
+
+Example:
+
+Trip
+  -> Paris
+      -> Day 1
+      -> Day 2
+      -> Day 3
+
+Each itinerary day can contain multiple itinerary items.
+
+Example:
+
+Day 1
+  1. Breakfast
+  2. Eiffel Tower
+  3. Louvre Museum
+  4. Dinner
+
+Every itinerary item should support:
+
+- Sequence order
+- Optional master activity reference
+- Custom title
+- Notes
+- Start time
+- End time or duration
+- Estimated cost / actual cost where appropriate
+- Optional image/reference
+- Status if needed
+
+IMPORTANT:
+
+A user must be able to customize an activity in their own itinerary without modifying the global activity record.
+
+Example:
+
+Global activity:
+
+    Eiffel Tower Tour
+
+User itinerary:
+
+    "Eiffel Tower Tour - Sunset"
+
+This customization must NOT change the global activity.
+
+---------------------------------------------------------------
+MASTER TRAVEL DATA
+---------------------------------------------------------------
+
+Create normalized master/reference tables for:
+
+- Countries
+- Cities
+- Activity categories
+- Activities
+- Expense categories
+
+Cities should contain reusable global information such as:
+
+- City name
+- Country
+- Region
+- Latitude
+- Longitude
+- Description
+- Hero image
+- Popularity flag / suitable popularity field
+- Status
+
+Activities should contain reusable global information such as:
+
+- Activity title
+- City
+- Category
+- Description
+- Estimated duration
+- Cost information if applicable
+- Image
+- Status
+
+Do not duplicate city information inside every trip.
+
+Do not duplicate global activity information inside every itinerary item.
+
+---------------------------------------------------------------
+ACCOMMODATION
+---------------------------------------------------------------
+
+Each trip stop may contain accommodation information.
+
+Support information such as:
+
+- Hotel/accommodation name
+- Address
+- Check-in date
+- Check-out date
+- Cost
+- Currency
+- Booking/reference information
+- Notes
+- Status
+
+Design this properly so that one stop can support the appropriate number of accommodation records without unnecessarily restricting future requirements.
+
+---------------------------------------------------------------
+TRAVEL / TRANSPORTATION
+---------------------------------------------------------------
+
+Trip stops may contain travel/transportation details.
+
+Support:
+
+- Transport type
+  - Flight
+  - Train
+  - Bus
+  - Car
+  - Other
+
+- Departure information
+- Arrival information
+- Departure date/time
+- Arrival date/time
+- Carrier/operator
+- Booking/reference number
+- Cost
+- Currency
+- Notes
+
+Make sure the model works correctly for travel BETWEEN stops.
+
+---------------------------------------------------------------
+BUDGET / EXPENSES
+---------------------------------------------------------------
+
+The application must support trip budgets and expenses.
+
+A trip has:
+
+- Overall target budget
+
+Expenses should support:
+
+- Trip
+- Optional stop
+- Optional itinerary item
+- Expense category
+- Paid by user
+- Title
+- Amount
+- Currency
+- Expense date
+- Receipt path/image
+- Notes
+- Status if appropriate
+
+Expense categories should include examples such as:
+
+- Accommodation
+- Transportation
+- Food & Dining
+- Activities & Sightseeing
+- Shopping & Miscellaneous
+
+The model must support:
+
+Trip-level expense
+
+Stop-level expense
+
+Itinerary-item-level expense
+
+Do NOT create duplicate financial records simply to display totals.
+
+Derived values should normally be calculated:
+
+- Total spent
+- Budget remaining
+- Category totals
+- Daily totals
+- Average daily spending
+- Over-budget state
+
+---------------------------------------------------------------
+TRIP PARTICIPANTS / SHARING
+---------------------------------------------------------------
+
+The architecture should support future or current trip sharing.
+
+A trip may have participants.
+
+Participants may have roles such as:
+
+- Owner
+- Editor
+- Viewer
+
+Use a proper junction table.
+
+Do not duplicate users.
+
+---------------------------------------------------------------
+COMMUNITY
+---------------------------------------------------------------
+
+Users should be able to share travel experiences and/or trip plans.
+
+Support:
+
+- Community posts
+- Optional association with a trip
+- Post content
+- Post images
+- Likes
+- Comments
+- Threaded comments if appropriate
+- Post status
+- User ownership
+
+Prevent duplicate likes by the same user.
+
+Use:
+
+UNIQUE(PostId, UserId)
+
+for likes.
+
+Community feed queries must be index-friendly.
+
+---------------------------------------------------------------
+SAVED / FAVORITES
+---------------------------------------------------------------
+
+Users should be able to save/favorite:
+
+- Cities
+- Activities
+- Trips
+
+IMPORTANT:
+
+The earlier proposal used a polymorphic:
+
+    UserId
+    ItemType
+    EntityId
+
+design.
+
+AUDIT THIS CAREFULLY.
+
+Do not automatically use a polymorphic design if it sacrifices foreign-key integrity.
+
+Prefer explicit junction tables such as:
+
+    user_saved_cities
+    user_saved_activities
+    user_saved_trips
+
+IF that is architecturally cleaner and consistent with the company DB patterns.
+
+If you decide the polymorphic model is better, explain why and document the tradeoff.
+
+Do not make this decision casually.
+
+---------------------------------------------------------------
+CALENDAR
+---------------------------------------------------------------
+
+The calendar should be able to derive trip events from:
+
+- Trip start/end dates
+- Trip stops
+- Itinerary days
+- Itinerary items
+- Accommodation dates
+- Travel dates
+
+Do NOT create redundant calendar-event tables unless there is a genuine requirement.
+
+The calendar should preferably be generated from normalized trip data.
+
+---------------------------------------------------------------
+PUBLIC / SHARED ITINERARY
+---------------------------------------------------------------
+
+The application should support public/shared itinerary viewing.
+
+Design the trip model so that a trip can support a visibility/public-sharing state.
+
+For example:
+
+    Private
+    Shared
+    Public
+
+If a public share token/slug is required, design it properly:
+
+- Unique
+- Non-predictable where appropriate
+- Indexed
+- Revocable if necessary
+
+Do not expose internal database IDs unnecessarily in public URLs.
+
+---------------------------------------------------------------
+ADMIN
+---------------------------------------------------------------
+
+The admin area should support:
+
+- User management
+- Popular cities
+- Popular activities
+- Trip trends
+- User engagement
+- Platform usage
+- Analytics
+
+Do NOT create duplicate analytics tables unless necessary.
+
+Prefer:
+
+- SQL views
+- Aggregation queries
+- API-level calculations
+- Materialized/summary tables only when justified by actual scale
+
+For the hackathon, keep analytics simple and reliable.
+
+===============================================================
+# 5. CORE DATABASE MODULES
+===============================================================
+
+Organize the database logically around these domains:
+
+1. Authentication & Users
+
+    users
+    user_profiles
+    roles
+    user_roles
+
+2. Master Travel Catalog
+
+    countries
+    cities
+    activity_categories
+    activities
+
+3. Trips & Itinerary
+
+    trips
+    trip_participants
+    trip_stops
+    stop_accommodations
+    stop_travel_details
+    itinerary_days
+    itinerary_items
+
+4. Financials
+
+    expense_categories
+    expenses
+
+5. Community
+
+    community_posts
+    post_images
+    post_likes
+    post_comments
+
+6. Saved/Favorites
+
+    user_saved_cities
+    user_saved_activities
+    user_saved_trips
+
+OR another properly justified design.
+
+===============================================================
+# 6. IMPORTANT RELATIONSHIP MODEL
+===============================================================
+
+The core hierarchy should be approximately:
+
+User
+ |
+ +---- User Profile
+ |
+ +---- Trips
+         |
+         +---- Participants
+         |
+         +---- Trip Stops
+         |       |
+         |       +---- City
+         |       |
+         |       +---- Accommodation
+         |       |
+         |       +---- Travel Details
+         |       |
+         |       +---- Itinerary Days
+         |               |
+         |               +---- Itinerary Items
+         |                       |
+         |                       +---- Master Activity
+         |
+         +---- Expenses
+                 |
+                 +---- Expense Category
+
+Global master data:
+
+Country
+   |
+   +---- City
+           |
+           +---- Activity Category
+           |
+           +---- Activities
+
+Community:
+
+User
+ |
+ +---- Community Posts
+          |
+          +---- Images
+          +---- Likes
+          +---- Comments
+
+This is a conceptual model.
+
+Audit and improve it before implementation.
+
+===============================================================
+# 7. PRIMARY KEY STRATEGY
+===============================================================
+
+Follow the company project's proven ID strategy where appropriate.
+
+Prefer UUID-style IDs stored using the company's established convention.
+
+If the existing company architecture uses:
+
+    varchar(38)
+
+for UUID strings, follow that convention.
+
+Every table must have a clear primary key.
+
+Do not use random auto-increment integers merely because they are convenient if that conflicts with the established company architecture.
+
+===============================================================
+# 8. AUDIT FIELDS
+===============================================================
+
+Follow the company's audit-field convention where appropriate.
+
+For applicable entities use:
+
+    CreatedBy
+    CreatedOn
+    UpdatedBy
+    UpdatedOn
+
+Be deliberate about which tables require audit fields.
+
+Do not create nonsensical audit relationships.
+
+For example, reference/lookup tables may need a simpler structure.
+
+Document your decision.
+
+===============================================================
+# 9. STATUS AND SOFT DELETE
+===============================================================
+
+Follow the company's status/soft-delete architecture where appropriate.
+
+Do not blindly put:
+
+    Status = 'Active'
+
+on every table.
+
+Determine which entities actually need lifecycle states.
+
+Examples:
+
+Users:
+
+    Active
+    Inactive
+    Deleted
+
+Trips:
+
+    Draft
+    Confirmed
+    Cancelled
+    Archived
+
+Community posts:
+
+    Active
+    Hidden
+    Deleted
+
+Master data:
+
+    Active
+    Inactive
+
+IMPORTANT:
+
+Do not confuse stored administrative status with dynamic trip phase.
+
+Trip phase should be derived from dates:
+
+    Upcoming
+    Ongoing
+    Completed
+
+while administrative status may be:
+
+    Draft
+    Confirmed
+    Cancelled
+    Archived
+
+Do not store both values if one can safely be derived.
+
+===============================================================
+# 10. DATA NORMALIZATION
+===============================================================
+
+Follow proper relational normalization.
+
+Avoid:
+
+- Giant tables
+- Repeated city information
+- Repeated activity information
+- Repeated user information
+- JSON used as a substitute for relational structure
+- Unnecessary duplication
+- Unnecessary polymorphic relationships
+
+JSON may be used for genuinely flexible/unstructured data, such as user preferences, only when justified.
+
+===============================================================
+# 11. DATE AND ITINERARY INTEGRITY
+===============================================================
+
+Implement database-level validation where supported.
+
+Examples:
+
+Trip:
+
+    EndDate >= StartDate
+
+Trip Stop:
+
+    EndDate >= StartDate
+
+Itinerary Day:
+
+    Date must fall within the corresponding stop date range.
+
+Ordering:
+
+    trip_stops.SortOrder
+    itinerary_days.DayNumber
+    itinerary_items.SequenceOrder
+
+Prevent duplicate days for the same stop.
+
+For example:
+
+    UNIQUE(StopId, Date)
+
+or another equivalent design.
+
+Ensure that:
+
+- Stop dates cannot logically exist outside the trip.
+- Itinerary days cannot logically exist outside their stop.
+- Itinerary items belong to the correct day.
+- Expenses cannot reference invalid entities.
+
+Where MySQL CHECK constraints cannot fully enforce cross-table rules, document what must be enforced by the application/service layer.
+
+===============================================================
+# 12. FOREIGN KEY RULES
+===============================================================
+
+Every relationship that should be relationally enforced must have an explicit foreign key.
+
+Use meaningful names such as:
+
+    FK_Trips_UserId
+    FK_TripStops_TripId
+    FK_TripStops_CityId
+
+etc.
+
+Use:
+
+    ON DELETE CASCADE
+
+for genuinely owned child records.
+
+Example:
+
+Trip
+ -> Trip Stop
+ -> Itinerary Day
+ -> Itinerary Item
+
+Use:
+
+    ON DELETE RESTRICT
+
+for important master/reference data where deleting it would damage historical data.
+
+Use:
+
+    ON DELETE SET NULL
+
+only when the relationship is genuinely optional and historical data can safely survive without that reference.
+
+Think through EVERY foreign key.
+
+Do not use CASCADE everywhere.
+
+===============================================================
+# 13. EXPENSE INTEGRITY
+===============================================================
+
+Expenses may have:
+
+    TripId
+    StopId NULL
+    ItineraryItemId NULL
+
+If StopId is provided, it must belong to the same TripId.
+
+If ItineraryItemId is provided, it must belong to the same TripId and corresponding stop/day hierarchy.
+
+A normal FK on each column alone may not guarantee this.
+
+Design this carefully.
+
+If a composite FK or application-level validation is required, implement/document it.
+
+Do not leave cross-entity consistency ambiguous.
+
+===============================================================
+# 14. SEARCH REQUIREMENTS
+===============================================================
+
+The database must support efficient search for:
+
+- Cities
+- Activities
+- Trips
+- Community posts
+
+Support filtering by:
+
+Cities:
+
+- Country
+- Region
+- Popularity
+- Search name
+
+Activities:
+
+- City
+- Category
+- Cost
+- Duration
+- Search title
+
+Trips:
+
+- User
+- Status
+- Start date
+- End date
+
+Community:
+
+- Created date
+- Status
+- User
+
+Design indexes based on real queries.
+
+Do not create indexes blindly.
+
+===============================================================
+# 15. INDEXING STRATEGY
+===============================================================
+
+Create indexes for:
+
+- Foreign keys
+- Unique lookup fields
+- Common filters
+- Sorting
+- Search access paths
+- Composite query patterns
+- Keyset pagination where appropriate
+
+Examples to evaluate:
+
+    users(Status, CreatedOn)
+
+    cities(CityName, IsPopular)
+
+    activities(CityId, CategoryId)
+
+    trips(UserId, Status, StartDate, EndDate)
+
+    trip_stops(TripId, SortOrder)
+
+    itinerary_items(DayId, SequenceOrder)
+
+    expenses(TripId, ExpenseCategoryId, ExpenseDate)
+
+    community_posts(Status, CreatedOn, PostId)
+
+Do not assume these exact indexes are optimal.
+
+Inspect the actual schema and adjust them based on the actual columns and application queries.
+
+===============================================================
+# 16. UNIQUE CONSTRAINTS
+===============================================================
+
+At minimum evaluate uniqueness for:
+
+Users:
+
+    Username
+    Email
+
+Roles:
+
+    RoleName
+
+Countries:
+
+    CountryCode
+    CountryName where appropriate
+
+Activity categories:
+
+    CategoryName
+
+Expense categories:
+
+    CategoryName
+
+Trip participants:
+
+    UNIQUE(TripId, UserId)
+
+Likes:
+
+    UNIQUE(PostId, UserId)
+
+Saved records:
+
+    Prevent duplicate user/bookmark combinations
+
+Itinerary days:
+
+    UNIQUE(StopId, Date)
+
+Use appropriate unique constraints for master data.
+
+===============================================================
+# 17. MONEY / CURRENCY
+===============================================================
+
+Never use FLOAT or DOUBLE for financial amounts.
+
+Use:
+
+    DECIMAL(10,2)
+
+or a more appropriate precision after reviewing requirements.
+
+Support currency codes using a clear convention such as:
+
+    CHAR(3)
+
+Do not assume every trip uses USD.
+
+===============================================================
+# 18. TIME / DATE
+===============================================================
+
+Use appropriate MySQL types:
+
+    DATE
+    TIME
+    DATETIME
+
+where applicable.
+
+Be consistent about timezone handling.
+
+Do not store dates as VARCHAR.
+
+Do not store times as VARCHAR.
+
+===============================================================
+# 19. IMAGES / FILES
+===============================================================
+
+Do NOT store image binary data directly in the relational database unless the existing architecture specifically requires it.
+
+Store:
+
+- file path
+- object storage URL
+- URI
+- metadata
+
+as appropriate.
+
+Examples:
+
+    PhotoPath
+    CoverImagePath
+    ImagePath
+
+===============================================================
+# 20. ANALYTICS VIEWS
+===============================================================
+
+Create useful admin views if appropriate.
+
+Evaluate views such as:
+
+    vw_admin_popular_cities
+    vw_admin_popular_activities
+    vw_admin_trip_trends
+    vw_admin_user_engagement
+
+The views should derive data from the transactional schema.
+
+Do not duplicate transactional information into analytics tables without a real reason.
+
+IMPORTANT:
+
+Audit analytical queries for accidental row multiplication.
+
+For example, joining:
+
+    cities
+    trip_stops
+    activities
+
+can multiply counts.
+
+Make sure popularity counts are mathematically correct.
+
+Use:
+
+    COUNT(DISTINCT ...)
+
+where appropriate.
+
+===============================================================
+# 21. SEED DATA
+===============================================================
+
+The database must be usable immediately after creation.
+
+Seed reference data for:
+
+ROLES:
+
+    Admin
+    User
+
+ACTIVITY CATEGORIES:
+
+    Sightseeing
+    Dining & Food
+    Adventure
+    Arts & Culture
+    Relaxation
+
+EXPENSE CATEGORIES:
+
+    Accommodation
+    Transportation
+    Food & Dining
+    Activities & Sightseeing
+    Shopping & Miscellaneous
+
+COUNTRIES:
+
+Add a useful initial set.
+
+CITIES:
+
+Add representative cities such as:
+
+    Paris
+    Rome
+    London
+    New York
+    Tokyo
+    Dubai
+    Mumbai
+    Delhi
+    Singapore
+    Barcelona
+
+ACTIVITIES:
+
+Add representative activities for seeded cities.
+
+The seed data must respect all foreign keys.
+
+Do not create fake invalid relationships.
+
+===============================================================
+# 22. DATABASE CREATION
+===============================================================
+
+Create the database:
+
+    globetrotter_db
+
+using an idempotent approach where appropriate.
+
+For example:
+
+    CREATE DATABASE IF NOT EXISTS globetrotter_db
+
+with the correct:
+
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci
+
+Use:
+
+    ENGINE=InnoDB
+
+for transactional tables.
+
+DO NOT:
+
+- Drop the company database
+- Rename the company database
+- Modify company tables
+- Reuse company tables
+- Delete company data
+- Reset company migrations
+
+===============================================================
+# 23. MIGRATION / SQL FILES
+===============================================================
+
+Create proper database implementation files in the project's established migration structure.
+
+Follow the existing company's migration conventions if the GlobeTrotter project uses the same backend architecture.
+
+At minimum create:
+
+1. Database creation / initialization
+2. Schema migration
+3. Reference/seed data
+4. Analytics views if appropriate
+
+If the existing backend uses an ORM migration framework, use that framework instead of creating an unrelated migration system.
+
+Do not introduce a second migration system.
+
+===============================================================
+# 24. ORM / BACKEND CONSISTENCY
+===============================================================
+
+Inspect the current GlobeTrotter backend.
+
+Determine whether it uses:
+
+- SQLAlchemy
+- SQLModel
+- Django ORM
+- Prisma
+- Sequelize
+- TypeORM
+- another ORM
+- raw SQL
+
+Use the project's existing technology.
+
+Do NOT introduce a new ORM just for the database.
+
+Database names, model names, relationships, migrations and repository queries must remain consistent.
+
+===============================================================
+# 25. SECURITY
+===============================================================
+
+Ensure:
+
+- Passwords are hashed
+- No plaintext password storage
+- No sensitive data unnecessarily stored
+- Public itinerary access does not expose private users
+- Internal IDs are not unnecessarily exposed
+- Admin functionality is role-protected at the application layer
+- SQL injection is prevented by parameterized queries/ORM
+- Unique email and username constraints exist
+- Deleted users/data behave consistently
+
+Do not put authorization logic only in the frontend.
+
+===============================================================
+# 26. BACKUP / SAFETY
+===============================================================
+
+Before modifying any existing database:
+
+VERIFY which database you are connected to.
+
+Explicitly verify:
+
+    SELECT DATABASE();
+
+and ensure that destructive operations are NEVER executed against the company database.
+
+The target must be:
+
+    globetrotter_db
+
+If the environment is ambiguous, STOP before destructive operations.
+
+===============================================================
+# 27. ARCHITECTURE AUDIT BEFORE CREATION
+===============================================================
+
+Before creating tables, perform a final architecture audit.
+
+Check:
+
+[ ] Every UI feature has required persistence support
+[ ] No unnecessary tables
+[ ] No giant tables
+[ ] No unnecessary duplication
+[ ] Master vs instance data is separated
+[ ] Users are normalized
+[ ] Trips are normalized
+[ ] Multi-city stops are modeled correctly
+[ ] Itinerary days are modeled correctly
+[ ] Itinerary ordering is preserved
+[ ] Activities can be reused
+[ ] Activity customization does not mutate master data
+[ ] Expenses are properly associated
+[ ] Budget calculations are derivable
+[ ] Community relationships are correct
+[ ] Likes cannot be duplicated
+[ ] Saved items cannot be duplicated
+[ ] Foreign keys are complete
+[ ] Cascade behavior is deliberate
+[ ] Restrict behavior is deliberate
+[ ] Dates are validated
+[ ] Currency uses appropriate types
+[ ] Search fields are indexed
+[ ] Pagination is supported
+[ ] Analytics are not unnecessarily duplicated
+[ ] Seed data is valid
+[ ] Company database remains untouched
+
+===============================================================
+# 28. REQUIRED DELIVERABLES
+===============================================================
+
+After implementation, provide me with:
+
+## A. DATABASE NAME
+
+    globetrotter_db
+
+## B. COMPLETE TABLE LIST
+
+Show every table and its purpose.
+
+## C. ER DIAGRAM
+
+Generate a clear ER diagram or Mermaid ER diagram showing all relationships.
+
+## D. COMPLETE SCHEMA
+
+Show:
+
+- Table names
+- Columns
+- Types
+- Primary keys
+- Foreign keys
+- Unique constraints
+- Check constraints
+- Defaults
+- Nullability
+- Indexes
+- Audit fields
+- Status fields
+
+## E. MIGRATION FILES
+
+Show where the migration files were created.
+
+## F. SEED FILES
+
+Show where seed data was created.
+
+## G. ANALYTICS VIEWS
+
+Show all created views and explain what each returns.
+
+## H. INDEX EXPLANATION
+
+For each important index explain:
+
+- Query it supports
+- Why it exists
+
+## I. DELETE/CASCADE MATRIX
+
+Provide a table like:
+
+| Parent | Child | Delete Behavior | Reason |
+|--------|-------|-----------------|--------|
+
+## J. STORED VS DERIVED DATA
+
+Clearly document:
+
+Stored:
+- Users
+- Profiles
+- Trips
+- Stops
+- Days
+- Items
+- Expenses
+- etc.
+
+Derived:
+- Trip duration
+- Total spent
+- Remaining budget
+- Trip phase
+- Popularity counts
+- Engagement counts
+- etc.
+
+## K. VALIDATION REPORT
+
+Run database validation and report:
+
+- Tables created successfully
+- Foreign keys valid
+- Indexes created
+- Unique constraints valid
+- Seed data inserted
+- Views created
+- Sample queries executed
+- No orphan records in seed data
+- No company database modified
+
+===============================================================
+# 29. TEST THE DATABASE
+===============================================================
+
+Do not stop after creating tables.
+
+Actually test the schema.
+
+Perform realistic tests such as:
+
+TEST 1:
+Create a user.
+
+TEST 2:
+Create a trip for that user.
+
+TEST 3:
+Add Paris as stop 1.
+
+TEST 4:
+Add Rome as stop 2.
+
+TEST 5:
+Create itinerary days.
+
+TEST 6:
+Add activities.
+
+TEST 7:
+Customize an activity inside itinerary_items.
+
+Verify that the global activity remains unchanged.
+
+TEST 8:
+Add accommodation.
+
+TEST 9:
+Add transportation.
+
+TEST 10:
+Add expenses.
+
+Verify:
+
+    Total Spent
+    Budget Remaining
+
+TEST 11:
+Add a community post.
+
+TEST 12:
+Like the post twice with the same user.
+
+The second like should fail/prevent duplication.
+
+TEST 13:
+Test saved city/activity/trip duplication prevention.
+
+TEST 14:
+Test trip deletion and cascade behavior.
+
+TEST 15:
+Attempt to delete a referenced master city/activity.
+
+Verify the intended RESTRICT behavior.
+
+TEST 16:
+Run analytics views.
+
+Verify counts are mathematically correct.
+
+TEST 17:
+Run search/filter queries.
+
+Verify indexes exist for the intended access paths.
+
+===============================================================
+# 30. IMPORTANT: DO NOT OVER-ENGINEER
+===============================================================
+
+This is a hackathon project.
+
+The database should be:
+
+- Professional
+- Clean
+- Scalable
+- Correct
+- Easy to understand
+- Easy for the backend team to use
+
+But do NOT build:
+
+- A data warehouse
+- Microservice-specific databases
+- Event sourcing
+- Complex distributed transactions
+- Unnecessary caching tables
+- Unnecessary audit history tables
+- Complex recommendation engines
+- Premature partitioning
+- Unnecessary triggers
+- Excessive stored procedures
+
+Keep the architecture strong but practical.
+
+===============================================================
+# 31. IMPORTANT: DO NOT BLINDLY TRUST THE PREVIOUS PROPOSAL
+===============================================================
+
+A previous GlobeTrotter database architecture proposal exists.
+
+Use it as a strong starting point, but AUDIT it.
+
+The previous proposal contains concepts such as:
+
+    users
+    user_profiles
+    roles
+    user_roles
+    countries
+    cities
+    activity_categories
+    activities
+    trips
+    trip_participants
+    trip_stops
+    stop_accommodations
+    stop_travel_details
+    itinerary_days
+    itinerary_items
+    expense_categories
+    expenses
+    community_posts
+    post_images
+    post_likes
+    post_comments
+    user_saved_items
+
+It also proposes:
+
+- UUID-style varchar(38) IDs
+- CreatedBy/CreatedOn/UpdatedBy/UpdatedOn
+- Status
+- soft deletion
+- explicit FKs
+- indexing
+- analytics views
+- normalized master data
+- multi-level expenses
+- derived trip state
+
+These are good starting points.
+
+BUT:
+
+You must verify whether each design decision is actually correct.
+
+In particular, audit:
+
+1. user_saved_items polymorphic design
+2. expense cross-level integrity
+3. trip/stop/day date consistency
+4. analytics query correctness
+5. cascade behavior
+6. public itinerary security
+7. status semantics
+8. whether every proposed table is genuinely required
+9. whether any required UI feature is missing
+10. whether the schema actually matches the current backend
+
+===============================================================
+# 32. FINAL IMPLEMENTATION RULE
+===============================================================
+
+DO NOT just write a document describing a database.
+
+I want the ACTUAL DATABASE IMPLEMENTED.
+
+The final state should be:
+
+    MySQL
+       |
+       +-- globetrotter_db
+              |
+              +-- all required tables
+              +-- relationships
+              +-- constraints
+              +-- indexes
+              +-- seed/reference data
+              +-- analytics views
+              +-- verified working schema
+
+The existing company database must remain untouched.
+
+===============================================================
+# 33. FINAL RESPONSE FORMAT
+===============================================================
+
+When finished, report:
+
+1. Existing company architecture reviewed: YES/NO
+2. GlobeTrotter architecture audited: YES/NO
+3. Database created: globetrotter_db
+4. Tables created: <number>
+5. Views created: <number>
+6. Seed records inserted: <number>
+7. Foreign keys validated: YES/NO
+8. Indexes validated: YES/NO
+9. Test scenarios passed: <number>/<number>
+10. Company database modified: MUST BE NO
+
+Then provide:
+
+- ER diagram
+- table list
+- migration locations
+- seed locations
+- important design decisions
+- any remaining warnings
+
+Do not claim success unless you actually verified it.
+
+# END OF TASK
