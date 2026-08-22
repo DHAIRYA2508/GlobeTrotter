@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { useToast } from '../context/ToastContext';
 import { Trip } from '../types';
 import { Calendar, Plus, Compass, Trash2, Globe, Lock, Info } from 'lucide-react';
 
 export default function TripsList() {
+  const toast = useToast();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,7 +46,7 @@ export default function TripsList() {
       setTrips(trips.filter(t => t.id !== tripId));
     } catch (err) {
       console.error('Failed to delete trip:', err);
-      alert('Failed to delete trip.');
+      toast.error('Failed to delete trip.');
     }
   };
 
