@@ -1,3 +1,4 @@
+from datetime import datetime
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.repositories.user import UserRepository
@@ -52,7 +53,8 @@ class AuthService:
             TravelStyle="",
             EmergencyContactName="",
             EmergencyContactPhone="",
-            PreferencesJSON="{}"
+            PreferencesJSON="{}",
+            UpdatedOn=datetime.utcnow()
         )
         self.repo.create_profile(profile)
 
