@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from typing import List
-from urllib.parse import quote_plus
+from urllib.parse import quote
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Locate backend/.env file relative to this file
@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> str:
-        encoded_pwd = quote_plus(self.DB_PASSWORD) if self.DB_PASSWORD else ""
+        encoded_pwd = quote(self.DB_PASSWORD) if self.DB_PASSWORD else ""
         return f"mysql+pymysql://{self.DB_USER}:{encoded_pwd}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}?charset=utf8mb4"
 
     # JWT Authentication Credentials — STRICTLY LOADED FROM .ENV (No hardcoded fallbacks)
