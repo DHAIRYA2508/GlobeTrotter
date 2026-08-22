@@ -8,16 +8,18 @@ interface AdminLayoutProps {
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
-  const { user, loading } = useAuth();
+  const { user, token, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!loading) {
-      if (!user || user.role !== 'Admin') {
+      if (!token) {
+        navigate('/login');
+      } else if (!user || user.role !== 'Admin') {
         navigate('/dashboard');
       }
     }
-  }, [user, loading, navigate]);
+  }, [user, token, loading, navigate]);
 
   if (loading || !user || user.role !== 'Admin') {
     return (

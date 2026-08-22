@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field, AliasChoices, ConfigDict
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from datetime import datetime
 
 class UserProfileBase(BaseModel):
@@ -60,6 +60,7 @@ class UserResponse(BaseModel):
     Status: str
     CreatedOn: datetime
     profile: Optional[UserProfileResponse] = None
+    Roles: List[str] = []
 
     class Config:
         from_attributes = True

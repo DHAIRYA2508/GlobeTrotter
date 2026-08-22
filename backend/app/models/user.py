@@ -55,3 +55,10 @@ class User(Base):
     # Relationships
     profile = relationship("UserProfile", uselist=False, backref="user", cascade="all, delete-orphan")
     trips = relationship("Trip", back_populates="owner", cascade="all, delete-orphan")
+    roles = relationship("Role", secondary="user_roles", viewonly=True)
+
+    @property
+    def Roles(self):
+        """List of role names assigned to this user (e.g. ['Admin']), used to expose
+        role info to the frontend via UserResponse."""
+        return [r.RoleName for r in self.roles]

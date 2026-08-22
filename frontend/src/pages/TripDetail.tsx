@@ -261,7 +261,7 @@ export default function TripDetail() {
         </Link>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '2rem', alignItems: 'start' }}>
+      <div className="responsive-grid-2col" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '2rem', alignItems: 'start' }}>
         {/* Stops Timeline */}
         <div>
           <h2>Stops & Connection Route</h2>
