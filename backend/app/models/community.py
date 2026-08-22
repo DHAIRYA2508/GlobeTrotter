@@ -63,4 +63,5 @@ class PostComment(Base):
     # Relationships
     post = relationship("CommunityPost", back_populates="comments")
     user = relationship("User")
-    replies = relationship("PostComment", cascade="all, delete-orphan", backref=relationship("Parent", remote_side=[CommentId]))
+    parent = relationship("PostComment", remote_side=[CommentId], back_populates="replies")
+    replies = relationship("PostComment", back_populates="parent", cascade="all, delete-orphan")
