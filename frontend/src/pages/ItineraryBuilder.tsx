@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { useToast } from '../context/ToastContext';
 import { Trip, Activity } from '../types';
 import { 
   Calendar, Clock, Plus, Trash2, Tag, CheckCircle, 
@@ -18,6 +19,7 @@ interface ItineraryDayResponse {
 }
 
 export default function ItineraryBuilder() {
+  const toast = useToast();
   const { tripId } = useParams<{ tripId: string }>();
   const [trip, setTrip] = useState<Trip | null>(null);
   const [days, setDays] = useState<ItineraryDayResponse[]>([]);
@@ -97,7 +99,7 @@ export default function ItineraryBuilder() {
       setActiveStopDayId(null);
       fetchData();
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to create day schedule.');
+      toast.error(err.response?.data?.detail || 'Failed to create day schedule.');
     }
   };
 
@@ -118,7 +120,7 @@ export default function ItineraryBuilder() {
       }
 
       if (!finalTitle) {
-        alert('Please select an activity or provide a custom title.');
+        toast.error('Please select an activity or provide a custom title.');
         return;
       }
 
@@ -145,7 +147,7 @@ export default function ItineraryBuilder() {
       setActiveDayAddId(null);
       fetchData();
     } catch (err: any) {
-      alert(err.response?.data?.detail || 'Failed to add activity.');
+      toast.error(err.response?.data?.detail || 'Failed to add activity.');
     }
   };
 

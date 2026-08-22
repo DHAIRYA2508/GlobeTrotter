@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../api/client';
+import { useToast } from '../context/ToastContext';
 import { Trip, City } from '../types';
 import { 
   Calendar, MapPin, Plus, Trash2, ArrowUp, ArrowDown, 
@@ -22,6 +23,7 @@ interface StopResponse {
 }
 
 export default function TripDetail() {
+  const toast = useToast();
   const { tripId } = useParams<{ tripId: string }>();
   const navigate = useNavigate();
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -175,7 +177,7 @@ export default function TripDetail() {
       setActiveStopAccId(null);
       fetchData();
     } catch (err) {
-      alert('Failed to add hotel reservation.');
+      toast.error('Failed to add hotel reservation.');
     }
   };
 
@@ -196,7 +198,7 @@ export default function TripDetail() {
       setActiveStopTravelId(null);
       fetchData();
     } catch (err) {
-      alert('Failed to log transport details.');
+      toast.error('Failed to log transport details.');
     }
   };
 
