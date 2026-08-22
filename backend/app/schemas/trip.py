@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List
 from decimal import Decimal
 from datetime import datetime, date
@@ -60,9 +60,9 @@ class TripStopResponse(BaseModel):
     Notes: Optional[str] = None
     CreatedOn: datetime
     city: Optional[CityResponse] = None
+    accommodations: List[StopAccommodationResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class TripCreate(BaseModel):
     Title: str = Field(..., max_length=150)

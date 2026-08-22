@@ -307,6 +307,28 @@ export default function TripDetail() {
                       {stop.Notes || 'No custom notes logged.'}
                     </p>
 
+                    {/* Logged Accommodations List */}
+                    {stop.accommodations && stop.accommodations.length > 0 && (
+                      <div style={{ marginBottom: '1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                        {stop.accommodations.map((acc: any) => (
+                          <div key={acc.AccommodationId || acc.HotelName} style={{ padding: '0.6rem 0.8rem', backgroundColor: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)', borderRadius: '6px', fontSize: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                              <Hotel size={14} className="text-primary" />
+                              <span style={{ fontWeight: 600 }}>{acc.HotelName}</span>
+                              {acc.CheckInDate && acc.CheckOutDate && (
+                                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                  ({new Date(acc.CheckInDate).toLocaleDateString()} - {new Date(acc.CheckOutDate).toLocaleDateString()})
+                                </span>
+                              )}
+                            </div>
+                            <span style={{ fontWeight: 600, color: 'var(--primary)' }}>
+                              {acc.Currency || trip.currency} {Number(acc.Cost || 0).toFixed(2)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {/* Accommodation & Travel items */}
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
                       <button 
