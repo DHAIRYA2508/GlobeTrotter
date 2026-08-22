@@ -12,16 +12,21 @@ class ExpenseCategoryResponse(BaseModel):
     class Config:
         from_attributes = True
 
+from pydantic import BaseModel, Field, AliasChoices, ConfigDict
+
 class ExpenseCreate(BaseModel):
-    ExpenseCategoryId: str
-    PaidByUserId: str
+    ExpenseCategoryId: Optional[str] = Field(None, validation_alias=AliasChoices('ExpenseCategoryId', 'category_id', 'Category', 'category'))
+    CategoryName: Optional[str] = Field(None, validation_alias=AliasChoices('CategoryName', 'Category', 'category'))
+    PaidByUserId: Optional[str] = Field(None, validation_alias=AliasChoices('PaidByUserId', 'paid_by_user_id'))
     Title: str = Field(..., max_length=150)
     Amount: Decimal
     Currency: str = "USD"
-    ExpenseDate: date
+    ExpenseDate: date = Field(..., validation_alias=AliasChoices('ExpenseDate', 'date', 'expense_date'))
     StopId: Optional[str] = None
     ItineraryItemId: Optional[str] = None
     Notes: Optional[str] = None
+
+    model_config = ConfigDict(populate_by_name=True)
 
 class ExpenseUpdate(BaseModel):
     ExpenseCategoryId: Optional[str] = None

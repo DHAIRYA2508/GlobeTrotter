@@ -21,6 +21,9 @@ class ExpenseRepository:
     def get_category_by_id(self, cat_id: str) -> Optional[ExpenseCategory]:
         return self.db.query(ExpenseCategory).filter(ExpenseCategory.ExpenseCategoryId == cat_id).first()
 
+    def get_category_by_name(self, name: str) -> Optional[ExpenseCategory]:
+        return self.db.query(ExpenseCategory).filter(func.lower(ExpenseCategory.CategoryName) == func.lower(name)).first()
+
     def create_expense(self, exp: Expense) -> Expense:
         self.db.add(exp)
         self.db.commit()

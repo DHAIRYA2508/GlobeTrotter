@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../api/client';
 import { Activity, City } from '../types';
-import { Activity as ActIcon, Search, DollarSign, Clock, Tag } from 'lucide-react';
+import { Activity as ActIcon, Search, DollarSign, Clock, Tag, X, Info } from 'lucide-react';
 
 interface Category {
   CategoryId: string;
@@ -16,6 +16,7 @@ export default function ExploreActivities() {
   const [selectedCityId, setSelectedCityId] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
   const [loading, setLoading] = useState(true);
+  const [selectedActivity, setSelectedActivity] = useState<any | null>(null);
 
   const fetchActivities = async (query = '', cityId = '', categoryId = '') => {
     try {
@@ -26,11 +27,12 @@ export default function ExploreActivities() {
         id: a.ActivityId,
         title: a.Title,
         cityId: a.CityId,
-        category: a.category?.CategoryName || 'General',
+        category: a.category?.CategoryName || 'Sightseeing',
         estimatedCost: Number(a.EstimatedCost),
         durationMinutes: Number(a.DurationMinutes),
         image: a.ImagePath,
-        description: a.Description
+        description: a.Description,
+        currency: a.Currency || 'USD'
       }));
       setActivities(mapped);
     } catch (err) {
@@ -40,33 +42,21 @@ export default function ExploreActivities() {
 
   const fetchMetadata = async () => {
     try {
-      const [citiesRes, categoriesRes] = await Promise.all([
-        apiClient.get('/destinations'),
-        apiClient.get('/activities?metadata=true') // We can fetch categories from the catalog or a direct list endpoint if it exists
-      ]);
-      
+      const citiesRes = await apiClient.get('/destinations');
       const mappedCities = citiesRes.data.map((c: any) => ({
         id: c.CityId,
         name: c.CityName,
-        country: c.country?.CountryName || 'Unknown Country'
+        country: c.country?.CountryName || 'Global'
       }));
       setCities(mappedCities);
 
-      // Fetch categories list - fallback if it doesn't load.
-      // Since we know the master activity categories seed has 5 predefined ones, let's load or hardcode as fallback:
-      try {
-        // Let's assume we can fetch categories or default list
-        // Predefined: Sightseeing & Landmarks, Food & Dining, Arts & Culture, Outdoor & Adventure, Shopping & Leisure
-        setCategories([
-          { CategoryId: 'cat-act-001', CategoryName: 'Sightseeing & Landmarks' },
-          { CategoryId: 'cat-act-002', CategoryName: 'Food & Dining' },
-          { CategoryId: 'cat-act-003', CategoryName: 'Arts & Culture' },
-          { CategoryId: 'cat-act-004', CategoryName: 'Outdoor & Adventure' },
-          { CategoryId: 'cat-act-005', CategoryName: 'Shopping & Leisure' }
-        ]);
-      } catch (e) {
-        console.error(e);
-      }
+      setCategories([
+        { CategoryId: 'cat-act-001', CategoryName: 'Sightseeing & Landmarks' },
+        { CategoryId: 'cat-act-002', CategoryName: 'Food & Dining' },
+        { CategoryId: 'cat-act-003', CategoryName: 'Arts & Culture' },
+        { CategoryId: 'cat-act-004', CategoryName: 'Outdoor & Adventure' },
+        { CategoryId: 'cat-act-005', CategoryName: 'Shopping & Leisure' }
+      ]);
     } catch (err) {
       console.error(err);
     } finally {
@@ -79,20 +69,33 @@ export default function ExploreActivities() {
     fetchActivities();
   }, []);
 
-  const handleFilter = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchActivities(search, selectedCityId, selectedCategoryId);
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setSearch(val);
+    fetchActivities(val, selectedCityId, selectedCategoryId);
+  };
+
+  const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value;
+    setSelectedCityId(val);
+    fetchActivities(search, val, selectedCategoryId);
+  };
+
+  const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value;
+    setSelectedCategoryId(val);
+    fetchActivities(search, selectedCityId, val);
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       <div>
         <h1 className="gradient-text" style={{ fontSize: '2rem', marginBottom: '0.25rem' }}>Explore Activities</h1>
-        <p style={{ color: 'var(--text-muted)' }}>Discover sightseeing points, food walks, and museum tickets</p>
+        <p style={{ color: 'var(--text-muted)' }}>Discover sightseeing points, food walks, museum passes, and outdoor tours</p>
       </div>
 
       {/* Filter and Search Bar */}
-      <form onSubmit={handleFilter} style={{ 
+      <div style={{ 
         display: 'flex', 
         gap: '1rem', 
         flexWrap: 'wrap', 
@@ -107,14 +110,14 @@ export default function ExploreActivities() {
             type="text" 
             className="form-input" 
             style={{ paddingLeft: '2.5rem' }} 
-            placeholder="Text search title..." 
+            placeholder="Search activity title or description..." 
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={handleSearchChange}
           />
         </div>
 
         <div style={{ flex: 1, minWidth: '150px' }}>
-          <select className="form-select" value={selectedCityId} onChange={e => setSelectedCityId(e.target.value)}>
+          <select className="form-select" value={selectedCityId} onChange={handleCityChange}>
             <option value="">-- all cities --</option>
             {cities.map(c => (
               <option key={c.id} value={c.id}>{c.name}</option>
@@ -123,16 +126,14 @@ export default function ExploreActivities() {
         </div>
 
         <div style={{ flex: 1, minWidth: '150px' }}>
-          <select className="form-select" value={selectedCategoryId} onChange={e => setSelectedCategoryId(e.target.value)}>
+          <select className="form-select" value={selectedCategoryId} onChange={handleCategoryChange}>
             <option value="">-- all categories --</option>
             {categories.map(c => (
               <option key={c.CategoryId} value={c.CategoryId}>{c.CategoryName}</option>
             ))}
           </select>
         </div>
-
-        <button type="submit" className="btn btn-primary" style={{ padding: '0.75rem 1.5rem' }}>Apply Filters</button>
-      </form>
+      </div>
 
       {loading ? (
         <div style={{ display: 'flex', minHeight: '50vh', alignItems: 'center', justifyContent: 'center' }}>
@@ -147,7 +148,14 @@ export default function ExploreActivities() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
           {activities.map((act: any) => (
-            <div key={act.id} className="glass-card" style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <div 
+              key={act.id} 
+              className="glass-card" 
+              onClick={() => setSelectedActivity(act)}
+              style={{ padding: '0', overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer', transition: 'transform 0.2s ease, border-color 0.2s ease' }}
+              onMouseEnter={(e) => e.currentTarget.style.borderColor = 'var(--primary)'}
+              onMouseLeave={(e) => e.currentTarget.style.borderColor = 'var(--border-color)'}
+            >
               <img 
                 src={act.image || 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800'} 
                 alt={act.title} 
@@ -173,13 +181,68 @@ export default function ExploreActivities() {
                     <span>{act.durationMinutes} min</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontWeight: 'bold', color: 'var(--text-main)' }}>
-                    <DollarSign size={12} />
-                    <span>{act.estimatedCost.toFixed(2)}</span>
+                    <span>{act.currency} {act.estimatedCost.toFixed(2)}</span>
                   </div>
                 </div>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Activity Details Modal */}
+      {selectedActivity && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          backdropFilter: 'blur(6px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: '1.5rem'
+        }}>
+          <div className="glass-card" style={{ maxWidth: '550px', width: '100%', padding: '0', overflow: 'hidden', position: 'relative' }}>
+            <button 
+              onClick={() => setSelectedActivity(null)} 
+              style={{ position: 'absolute', top: '1rem', right: '1rem', backgroundColor: 'rgba(0,0,0,0.6)', border: 'none', color: '#fff', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 10 }}
+            >
+              <X size={18} />
+            </button>
+
+            <img 
+              src={selectedActivity.image || 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800'} 
+              alt={selectedActivity.title} 
+              style={{ width: '100%', height: '220px', objectFit: 'cover' }} 
+            />
+
+            <div style={{ padding: '1.5rem' }}>
+              <span style={{ fontSize: '0.75rem', backgroundColor: 'rgba(59,130,246,0.15)', color: 'var(--primary)', padding: '0.25rem 0.6rem', borderRadius: '4px', fontWeight: 600, display: 'inline-block', marginBottom: '0.5rem' }}>
+                {selectedActivity.category}
+              </span>
+              <h2 style={{ fontSize: '1.5rem', marginBottom: '0.75rem' }}>{selectedActivity.title}</h2>
+
+              <p style={{ color: 'var(--text-main)', lineHeight: '1.6', marginBottom: '1.5rem' }}>
+                {selectedActivity.description || 'Guided entrance into historical landmarks, scenic walks, and local cultural experiences.'}
+              </p>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 1rem', backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: '8px', marginBottom: '1.5rem' }}>
+                <div>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Estimated Duration</span>
+                  <div style={{ fontWeight: 'bold', marginTop: '0.2rem' }}>⏱️ {selectedActivity.durationMinutes} Minutes</div>
+                </div>
+                <div>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Approx. Ticket Price</span>
+                  <div style={{ fontWeight: 'bold', color: 'var(--primary)', marginTop: '0.2rem' }}>💰 {selectedActivity.currency} {selectedActivity.estimatedCost.toFixed(2)}</div>
+                </div>
+              </div>
+
+              <button onClick={() => setSelectedActivity(null)} className="btn btn-primary" style={{ width: '100%' }}>
+                Close Activity Details
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -31,21 +31,35 @@ class ExpenseService:
     def create_expense(self, trip_id: str, user_id: str, schema: ExpenseCreate) -> Expense:
         self._verify_trip_access(trip_id, user_id)
         
-        # Verify expense category
-        cat = self.repo.get_category_by_id(schema.ExpenseCategoryId)
+        # Verify expense category by ID or Name
+        cat = None
+        if schema.ExpenseCategoryId:
+            cat = self.repo.get_category_by_id(schema.ExpenseCategoryId)
+            if not cat:
+                cat = self.repo.get_category_by_name(schema.ExpenseCategoryId)
+        
+        if not cat and schema.CategoryName:
+            cat = self.repo.get_category_by_name(schema.CategoryName)
+
         if not cat:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid expense category")
+            cats = self.repo.list_expense_categories()
+            if cats:
+                cat = cats[0]
+            else:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid expense category")
+
+        paid_by = schema.PaidByUserId if schema.PaidByUserId else user_id
 
         new_exp = Expense(
             ExpenseId=str(uuid.uuid4()),
             TripId=trip_id,
             StopId=schema.StopId,
             ItineraryItemId=schema.ItineraryItemId,
-            ExpenseCategoryId=schema.ExpenseCategoryId,
-            PaidByUserId=schema.PaidByUserId,
+            ExpenseCategoryId=cat.ExpenseCategoryId,
+            PaidByUserId=paid_by,
             Title=schema.Title,
             Amount=schema.Amount,
-            Currency=schema.Currency,
+            Currency=schema.Currency if schema.Currency else "USD",
             ExpenseDate=schema.ExpenseDate,
             Notes=schema.Notes
         )

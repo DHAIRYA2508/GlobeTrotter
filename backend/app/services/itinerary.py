@@ -1,3 +1,4 @@
+from datetime import timedelta
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.repositories.itinerary import ItineraryRepository
@@ -28,7 +29,25 @@ class ItineraryService:
         stops = self.trip_repo.list_stops_by_trip(trip_id)
         days = []
         for stop in stops:
-            days.extend(self.repo.list_days_by_stop(stop.StopId))
+            stop_days = self.repo.list_days_by_stop(stop.StopId)
+            if not stop_days:
+                current_date = stop.StartDate
+                day_num = 1
+                city_name = stop.city.CityName if (hasattr(stop, 'city') and stop.city) else "City"
+                while current_date <= stop.EndDate:
+                    new_day = ItineraryDay(
+                        DayId=str(uuid.uuid4()),
+                        StopId=stop.StopId,
+                        DayNumber=day_num,
+                        Date=current_date,
+                        Title=f"{city_name} - Day {day_num}",
+                        Notes=""
+                    )
+                    self.repo.create_day(new_day)
+                    stop_days.append(new_day)
+                    current_date += timedelta(days=1)
+                    day_num += 1
+            days.extend(stop_days)
         return days
 
     def create_day(self, stop_id: str, trip_id: str, user_id: str, schema: ItineraryDayCreate) -> ItineraryDay:
