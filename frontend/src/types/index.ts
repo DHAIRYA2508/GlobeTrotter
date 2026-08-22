@@ -17,6 +17,9 @@ export interface Trip {
   currency: string;
   status: 'Draft' | 'Confirmed' | 'Cancelled' | 'Archived';
   coverImage?: string;
+  visibility?: 'Private' | 'Shared' | 'Public';
+  stops?: any[];
+  shareToken?: string;
 }
 
 export interface City {
