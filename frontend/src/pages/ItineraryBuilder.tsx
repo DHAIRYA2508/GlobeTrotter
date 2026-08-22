@@ -192,7 +192,7 @@ export default function ItineraryBuilder() {
       </div>
 
       {/* Main Days Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'start' }}>
+      <div className="responsive-grid-2col" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem', alignItems: 'start' }}>
         
         {/* Days List */}
         <div>

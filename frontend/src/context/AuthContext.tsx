@@ -23,13 +23,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const response = await apiClient.get('/auth/me');
       // Map API response to frontend User model
       const data = response.data;
+      const roles: string[] = data.Roles || [];
       setUser({
         id: data.UserId,
         username: data.Username,
         email: data.Email,
         firstName: data.FirstName,
         lastName: data.LastName,
-        role: data.profile ? 'User' : 'User' // Fallback or map from DB if role is returned
+        role: roles.includes('Admin') ? 'Admin' : 'User'
       });
     } catch (error) {
       logout();

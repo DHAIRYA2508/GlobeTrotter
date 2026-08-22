@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# GlobeTrotter
-=======
 # 🌍 GlobeTrotter
 
 GlobeTrotter is a personalized multi-city travel planning platform designed to streamline travel itinerary generation, budget calculation, multi-destination management, and social travel sharing.
@@ -60,6 +57,18 @@ GlobeTrotter/
 
 ## 🚀 Quick Setup Instructions
 
+### 0. Database Setup (MySQL 8.0+)
+Create `backend/.env` (see `backend/.env.example`) with your local MySQL credentials, then run:
+```bash
+cd database/scripts
+pip install pymysql python-dotenv
+python setup_and_test_db.py
+```
+This creates `globetrotter_db`, applies `database/schema/globetrotter_db_schema.sql`, loads
+`database/seeds/01_master_seed.sql`, applies the analytics views, and runs 17 integration
+checks end-to-end. It seeds a working admin account: `admin_dhairya` / `Password123#`
+(email `admin@globetrotter.com`), plus demo travelers and destinations.
+
 ### Backend Setup (FastAPI)
 ```bash
 cd backend
@@ -70,15 +79,16 @@ venv\Scripts\activate
 source venv/bin/activate
 
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env   # then fill in DB_* and SECRET_KEY
 python run.py
 ```
+API docs: http://127.0.0.1:8000/docs
 
 ### Frontend Setup (React + Vite)
 ```bash
 cd frontend
 npm install
-cp .env.example .env
+cp .env.example .env   # defaults to http://127.0.0.1:8000/api/v1
 npm run dev
 ```
->>>>>>> ac22a77 (feat: establish GlobeTrotter project folder structure and architecture)
+App: http://localhost:5173 — log in with the seeded admin account above, or register a new user.
