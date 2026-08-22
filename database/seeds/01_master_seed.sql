@@ -67,8 +67,8 @@ ON DUPLICATE KEY UPDATE Title=VALUES(Title);
 
 -- 7. Demo Seed Users (Password: Password123# hashed via bcrypt)
 INSERT INTO users (UserId, Username, Email, PasswordHash, FirstName, LastName, City, Country, Status) VALUES
-('usr-admin-001', 'admin_dhairya', 'admin@globetrotter.com', '$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'Dhairya', 'Admin', 'Mumbai', 'India', 'Active'),
-('usr-traveler-002', 'traveler_dhruv', 'dhruv@globetrotter.com', '$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW', 'Dhruv', 'Rathod', 'London', 'United Kingdom', 'Active')
+('usr-admin-001', 'admin_dhairya', 'admin@globetrotter.com', '$2b$12$WF7MOT.eRP5DCef76o771ObM/soQzb2TGKvzhXKgfXNanhzPxN/zm', 'Dhairya', 'Admin', 'Mumbai', 'India', 'Active'),
+('usr-traveler-002', 'traveler_dhruv', 'dhruv@globetrotter.com', '$2b$12$WF7MOT.eRP5DCef76o771ObM/soQzb2TGKvzhXKgfXNanhzPxN/zm', 'Dhruv', 'Rathod', 'London', 'United Kingdom', 'Active')
 ON DUPLICATE KEY UPDATE Email=VALUES(Email);
 
 -- Assign User Roles
