@@ -9,7 +9,7 @@ if os.path.exists(_env_path):
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import List
 
-from urllib.parse import quote
+from urllib.parse import quote_plus
 
 class Settings(BaseSettings):
     APP_NAME: str = "GlobeTrotter Backend"
@@ -18,16 +18,16 @@ class Settings(BaseSettings):
     HOST: str = "127.0.0.1"
     PORT: int = 8000
 
-    # MySQL Configuration
+    # MySQL Configuration (Loaded dynamically from .env)
     DB_HOST: str = "127.0.0.1"
     DB_PORT: int = 3306
     DB_NAME: str = "globetrotter_db"
     DB_USER: str = "root"
-    DB_PASSWORD: str = "Dhruv@263145"
+    DB_PASSWORD: str = ""
 
     @property
     def DATABASE_URL(self) -> str:
-        encoded_pwd = quote(self.DB_PASSWORD)
+        encoded_pwd = quote_plus(self.DB_PASSWORD) if self.DB_PASSWORD else ""
         return f"mysql+pymysql://{self.DB_USER}:{encoded_pwd}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}?charset=utf8mb4"
 
     # JWT Settings
