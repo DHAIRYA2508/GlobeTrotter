@@ -9,7 +9,8 @@ from app.api.v1 import (
     expenses,
     community,
     calendar,
-    admin
+    admin,
+    public
 )
 
 api_v1_router = APIRouter()
@@ -24,3 +25,4 @@ api_v1_router.include_router(expenses.router, prefix="/expenses", tags=["Expense
 api_v1_router.include_router(community.router, prefix="/community", tags=["Community"])
 api_v1_router.include_router(calendar.router, prefix="/calendar", tags=["Calendar"])
 api_v1_router.include_router(admin.router, prefix="/admin", tags=["Admin"])
+api_v1_router.include_router(public.router, prefix="/public", tags=["Public"])
