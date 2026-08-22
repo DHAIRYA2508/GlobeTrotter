@@ -58,9 +58,9 @@ def run_db_setup_and_tests():
         sys.exit(1)
 
     with root_conn.cursor() as cursor:
-        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_NAME} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
-        cursor.execute("SELECT DATABASE();")
-        print(f"[SUCCESS] Verified Target Database: {DB_NAME}")
+        cursor.execute(f"DROP DATABASE IF EXISTS {DB_NAME};")
+        cursor.execute(f"CREATE DATABASE {DB_NAME} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
+        print(f"[SUCCESS] Dropped and Recreated Target Database: {DB_NAME}")
     root_conn.close()
 
     # 2. Connect to globetrotter_db
